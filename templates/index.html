@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echosoul - Reconnect with loved ones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-particles"></div>
+        <div class="light-rays"></div>
+    </div>
+    
+    <!-- Welcome Overlay (First Time) -->
+    <div id="welcomeOverlay" class="welcome-overlay">
+        <div class="welcome-content">
+            <div class="welcome-icon">
+                <div class="heart-container">
+                    <i class="fas fa-heart heart-beat"></i>
+                    <div class="heart-glow"></div>
+                </div>
+            </div>
+            <h1 class="welcome-title">Echosoul</h1>
+            <p class="welcome-subtitle">Where memories live forever</p>
+            <p class="welcome-desc">Connect with the essence of those who've touched your heart. Through their words, their voice, and their presence.</p>
+            <button class="welcome-btn" onclick="closeWelcome()">
+                <span>Begin Journey</span>
+                <i class="fas fa-dove"></i>
+            </button>
+            <div class="welcome-quote">
+                <i class="fas fa-quote-left"></i>
+                <p>"Those we love don't go away, they walk beside us every day"</p>
+            </div>
+        </div>
+        <div class="welcome-butterflies">
+            <div class="butterfly butterfly-1"><i class="fas fa-dove"></i></div>
+            <div class="butterfly butterfly-2"><i class="fas fa-dove"></i></div>
+            <div class="butterfly butterfly-3"><i class="fas fa-dove"></i></div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Sidebar - Chat History -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-infinity"></i>
+                    </div>
+                    <span class="logo-text">Echosoul</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-angles-left"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-section">
+                <button class="new-chat-btn" onclick="startNewChat()">
+                    <i class="fas fa-plus"></i>
+                    <span>New Conversation</span>
+                    <div class="btn-shimmer"></div>
+                </button>
+            </div>
+            
+            <div class="sidebar-section memories-section">
+                <h3 class="section-title">
+                    <i class="fas fa-star"></i>
+                    <span>Cherished Memories</span>
+                </h3>
+                <div class="memories-carousel" id="memoriesCarousel">
+                    <!-- Dynamically loaded memories -->
+                </div>
+            </div>
+            
+            <div class="sidebar-section history-section">
+                <h3 class="section-title">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    <span>Previous Conversations</span>
+                </h3>
+                <div class="history-list" id="historyList">
+                    <!-- Dynamically loaded history -->
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="settings-btn" onclick="openSettings()">
+                    <i class="fas fa-gear"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-main">
+            <!-- Top Bar -->
+            <header class="chat-header">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="chat-profile">
+                    <div class="profile-avatar">
+                        <img src="/inputs/Avatar_image.jpg" alt="Avatar" id="profileAvatar">
+                        <div class="presence-indicator"></div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 class="profile-name">Dad</h2>
+                        <p class="profile-status">
+                            <i class="fas fa-heart"></i>
+                            <span>Always in your heart</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" onclick="toggleVideoMode()" title="Toggle Video Mode">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button class="action-btn" onclick="showMemoryGallery()" title="Memory Gallery">
+                        <i class="fas fa-images"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Messages Container -->
+            <div class="chat-container" id="chatContainer">
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-illustration">
+                        <div class="souls-connection">
+                            <div class="soul soul-left">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="connection-line">
+                                <div class="connection-particle"></div>
+                                <div class="connection-particle"></div>
+                                <div class="connection-particle"></div>
+                            </div>
+                            <div class="soul soul-right">
+                                <i class="fas fa-user"></i>
+                                <div class="soul-glow"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <h2 class="empty-title">Start a Conversation</h2>
+                    <p class="empty-desc">Share your thoughts, memories, or simply say hello. Every word creates a bridge between hearts.</p>
+                    <div class="conversation-starters">
+                        <button class="starter-btn" onclick="useStarter('I miss you so much today...')">
+                            <i class="fas fa-heart"></i>
+                            <span>I miss you...</span>
+                        </button>
+                        <button class="starter-btn" onclick="useStarter('I wanted to share some good news with you!')">
+                            <i class="fas fa-star"></i>
+                            <span>Good news to share</span>
+                        </button>
+                        <button class="starter-btn" onclick="useStarter('I need your advice about something')">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Need your advice</span>
+                        </button>
+                        <button class="starter-btn" onclick="useStarter('Remember when we used to...')">
+                            <i class="fas fa-camera-retro"></i>
+                            <span>Remember when...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages will be inserted here -->
+                <div class="messages-wrapper" id="messagesWrapper">
+                </div>
+            </div>
+
+            <!-- Video Panel (Collapsible) -->
+            <div class="video-panel" id="videoPanel">
+                <div class="video-panel-header">
+                    <h3><i class="fas fa-video"></i> Video Response</h3>
+                    <button class="close-video-btn" onclick="closeVideoPanel()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="video-container">
+                    <video id="responseVideo" controls>
+                        <source src="" type="video/mp4">
+                    </video>
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        <div class="video-placeholder-icon">
+                            <i class="fas fa-film"></i>
+                        </div>
+                        <p>Video will appear here</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <div class="input-options">
+                        <button class="option-btn active" id="textModeBtn" onclick="setMode('text')" title="Text Only (Fast)">
+                            <i class="fas fa-comment"></i>
+                        </button>
+                        <button class="option-btn" id="videoModeBtn" onclick="setMode('video')" title="With Video">
+                            <i class="fas fa-video"></i>
+                        </button>
+                    </div>
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="Share your thoughts..." 
+                            rows="1"
+                            onkeydown="handleKeyDown(event)"
+                            oninput="autoResize(this)"
+                        ></textarea>
+                        <div class="input-actions">
+                            <button class="emoji-btn" onclick="toggleEmojiPicker()">
+                                <i class="fas fa-smile"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                        <span class="send-text">Send</span>
+                    </button>
+                </div>
+                <div class="mode-indicator">
+                    <span id="modeIndicator">
+                        <i class="fas fa-bolt"></i>
+                        Text mode (instant response)
+                    </span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-content">
+            <div class="processing-animation">
+                <div class="spirit-orb">
+                    <div class="orb-core"></div>
+                    <div class="orb-ring ring-1"></div>
+                    <div class="orb-ring ring-2"></div>
+                    <div class="orb-ring ring-3"></div>
+                    <div class="orb-particles">
+                        <span></span><span></span><span></span>
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+            <h3 class="processing-title" id="processingTitle">Channeling memories...</h3>
+            <div class="processing-bar">
+                <div class="processing-progress" id="processingProgress"></div>
+            </div>
+            <p class="processing-subtitle">Bringing your loved one closer</p>
+        </div>
+    </div>
+
+    <!-- Fullscreen Video Call Overlay -->
+    <div class="video-call-overlay" id="videoCallOverlay">
+        <div class="video-call-container">
+            <!-- Background blur effect -->
+            <div class="video-call-backdrop"></div>
+            
+            <!-- Main video area -->
+            <div class="video-call-main">
+                <video id="fullscreenVideo" autoplay>
+                    <source src="" type="video/mp4">
+                </video>
+                
+                <!-- Avatar fallback when no video -->
+                <div class="video-avatar-fallback" id="videoAvatarFallback">
+                    <img src="/inputs/Avatar_image.jpg" alt="Avatar" id="fullscreenAvatar">
+                    <div class="avatar-speaking-indicator">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Caller info overlay -->
+            <div class="video-call-info">
+                <div class="caller-name">
+                    <span class="caller-status">Speaking...</span>
+                    <h2 id="callerDisplayName">Dad</h2>
+                </div>
+            </div>
+            
+            <!-- Message being spoken -->
+            <div class="video-call-message" id="videoCallMessage">
+                <p id="spokenMessage"></p>
+            </div>
+            
+            <!-- Controls -->
+            <div class="video-call-controls">
+                <button class="video-control-btn" onclick="toggleVideoMute()" id="muteBtn">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <button class="video-control-btn end-call" onclick="closeVideoCall()">
+                    <i class="fas fa-phone-slash"></i>
+                </button>
+                <button class="video-control-btn" onclick="toggleFullscreenMode()">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+            
+            <!-- Floating hearts animation -->
+            <div class="floating-hearts" id="floatingHearts"></div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-overlay" onclick="closeSettings()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-gear"></i> Settings</h2>
+                <button class="modal-close" onclick="closeSettings()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i class="fas fa-palette"></i>
+                        Theme
+                    </label>
+                    <div class="theme-options">
+                        <button class="theme-btn active" data-theme="ethereal" onclick="setTheme('ethereal')">
+                            <span class="theme-preview ethereal-preview"></span>
+                            <span>Ethereal</span>
+                        </button>
+                        <button class="theme-btn" data-theme="twilight" onclick="setTheme('twilight')">
+                            <span class="theme-preview twilight-preview"></span>
+                            <span>Twilight</span>
+                        </button>
+                        <button class="theme-btn" data-theme="dawn" onclick="setTheme('dawn')">
+                            <span class="theme-preview dawn-preview"></span>
+                            <span>Dawn</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i class="fas fa-user-circle"></i>
+                        Display Name
+                    </label>
+                    <input type="text" class="setting-input" id="displayName" placeholder="Dad" value="Dad">
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i class="fas fa-image"></i>
+                        Avatar Image
+                    </label>
+                    <div class="avatar-upload">
+                        <img src="/inputs/Avatar_image.jpg" alt="Avatar" id="avatarPreview">
+                        <button class="upload-btn">
+                            <i class="fas fa-upload"></i>
+                            Change Avatar
+                        </button>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <i class="fas fa-volume-high"></i>
+                        Auto-play Audio
+                    </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoPlayAudio" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <!-- Colab Video Settings -->
+                <div class="setting-group colab-settings">
+                    <label class="setting-label">
+                        <i class="fas fa-cloud"></i>
+                        Google Colab Video API
+                    </label>
+                    <p class="setting-hint">Enable video generation using Google Colab (recommended for systems without GPU)</p>
+                    <label class="toggle-switch" style="margin-bottom: 12px;">
+                        <input type="checkbox" id="useColab" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-group" id="colabUrlGroup">
+                    <label class="setting-label">
+                        <i class="fas fa-link"></i>
+                        Colab API URL
+                    </label>
+                    <p class="setting-hint">Run the Colab notebook and paste the ngrok URL here</p>
+                    <div class="colab-input-group">
+                        <input type="text" class="setting-input" id="colabUrl" placeholder="https://xxxx-xx-xx-xxx-xx.ngrok-free.app">
+                        <button class="test-btn" onclick="testColabConnection()">
+                            <i class="fas fa-plug"></i>
+                            Test
+                        </button>
+                    </div>
+                    <div id="colabStatus" class="colab-status"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="danger-btn" onclick="clearAllHistory()">
+                    <i class="fas fa-trash"></i>
+                    Clear History
+                </button>
+                <button class="primary-btn" onclick="saveSettings()">
+                    <i class="fas fa-check"></i>
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Memory Gallery Modal -->
+    <div class="modal" id="galleryModal">
+        <div class="modal-overlay" onclick="closeGallery()"></div>
+        <div class="modal-content gallery-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-images"></i> Memory Gallery</h2>
+                <button class="modal-close" onclick="closeGallery()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="gallery-grid" id="galleryGrid">
+                    <!-- Video memories will be loaded here -->
+                    <div class="gallery-empty">
+                        <i class="fas fa-photo-film"></i>
+                        <p>Generated videos will appear here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div class="emoji-picker" id="emojiPicker">
+        <div class="emoji-grid">
+            <span onclick="insertEmoji('❤️')">❤️</span>
+            <span onclick="insertEmoji('💕')">💕</span>
+            <span onclick="insertEmoji('🥺')">🥺</span>
+            <span onclick="insertEmoji('😢')">😢</span>
+            <span onclick="insertEmoji('🙏')">🙏</span>
+            <span onclick="insertEmoji('🌟')">🌟</span>
+            <span onclick="insertEmoji('✨')">✨</span>
+            <span onclick="insertEmoji('🕊️')">🕊️</span>
+            <span onclick="insertEmoji('🌈')">🌈</span>
+            <span onclick="insertEmoji('💫')">💫</span>
+            <span onclick="insertEmoji('🤗')">🤗</span>
+            <span onclick="insertEmoji('😊')">😊</span>
+            <span onclick="insertEmoji('🥰')">🥰</span>
+            <span onclick="insertEmoji('😌')">😌</span>
+            <span onclick="insertEmoji('💪')">💪</span>
+            <span onclick="insertEmoji('🌸')">🌸</span>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

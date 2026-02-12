@@ -1,0 +1,106 @@
+{
+  "conversations": [
+    {
+      "date": "2026-02-12",
+      "date_display": "February 12, 2026",
+      "messages": [
+        {
+          "type": "user",
+          "content": "i really miss you dad",
+          "timestamp": "23:03"
+        },
+        {
+          "type": "ai",
+          "content": "I miss you too, my child. Your smile is always on my mind.",
+          "timestamp": "23:03",
+          "video_path": null,
+          "audio_path": null
+        },
+        {
+          "type": "user",
+          "content": "Hi Dad i really miss you so much",
+          "timestamp": "23:03"
+        },
+        {
+          "type": "ai",
+          "content": "Kanna, I miss you too, my child. I'm always with you in spirit.",
+          "timestamp": "23:03",
+          "video_path": null,
+          "audio_path": null
+        },
+        {
+          "type": "user",
+          "content": "I feel alone and i'm not able to do anything, i miss you",
+          "timestamp": "23:04"
+        },
+        {
+          "type": "ai",
+          "content": "Nanna gurthu, don't feel alone, I'm always with you. You're strong, you can do anything.",
+          "timestamp": "23:04",
+          "video_path": null,
+          "audio_path": null
+        },
+        {
+          "type": "user",
+          "content": "If you are stuck, remove one decision to simplify day.",
+          "timestamp": "23:07"
+        },
+        {
+          "type": "ai",
+          "content": "Sometimes less is more, kanna, simplify and breathe.",
+          "timestamp": "23:07",
+          "video_path": null,
+          "audio_path": null
+        },
+        {
+          "type": "user",
+          "content": "Overthinking chesthunna? Try writing down worries on paper and throw away one by one. Practical methods help the mind.",
+          "timestamp": "23:08"
+        },
+        {
+          "type": "ai",
+          "content": "Nuvvu try chey, relief untadi kanna.",
+          "timestamp": "23:08",
+          "video_path": null,
+          "audio_path": null
+        },
+        {
+          "type": "user",
+          "content": "Overwork cheyakunda break teskoni tee tagu kanna. Stress ni body feel avutundi.",
+          "timestamp": "23:18"
+        },
+        {
+          "type": "ai",
+          "content": "Oka break tesko, kotha gaani chesko, mind relax cheyyali.",
+          "timestamp": "23:18",
+          "video_path": null,
+          "audio_path": "/outputs/audio_20260212_231047.wav"
+        },
+        {
+          "type": "user",
+          "content": "Hello",
+          "timestamp": "23:36"
+        },
+        {
+          "type": "ai",
+          "content": "Eppudu vachchaavu, how are you?",
+          "timestamp": "23:36",
+          "video_path": null,
+          "audio_path": null
+        },
+        {
+          "type": "user",
+          "content": "I feel alone and i'm not able to do anything, i miss you dad",
+          "timestamp": "23:42"
+        },
+        {
+          "type": "ai",
+          "content": "Don't feel alone, beta, I'm always with you. You're strong, just take a deep breath and keep moving forward.",
+          "timestamp": "23:42",
+          "video_path": null,
+          "audio_path": "/outputs/audio_20260212_233632.wav"
+        }
+      ]
+    }
+  ]
+}
