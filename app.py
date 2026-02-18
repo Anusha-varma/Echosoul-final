@@ -131,6 +131,68 @@ def generate_video_via_colab(image_path, audio_path):
         return None, str(e)
 
 
+def generate_full_via_colab(text):
+    """
+    Full pipeline via Colab: text -> cloned voice -> lip-sync video
+    Uses the /generate-full endpoint which handles both voice cloning and video
+    """
+    settings = load_settings()
+    colab_url = settings.get('colab_url', '').strip()
+    
+    if not colab_url:
+        return None, None, "Colab URL not configured"
+    
+    if not colab_url.endswith('/'):
+        colab_url += '/'
+    
+    try:
+        print(f"Calling Colab full pipeline for: {text[:50]}...")
+        
+        response = requests.post(
+            f"{colab_url}generate-full",
+            json={"text": text},
+            timeout=600  # 10 minute timeout for full pipeline
+        )
+        
+        if response.status_code != 200:
+            return None, None, f"Colab API error: {response.text}"
+        
+        data = response.json()
+        
+        if not data.get('success'):
+            return None, None, data.get('error', 'Unknown error')
+        
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        
+        # Save audio
+        audio_url = None
+        if data.get('audio'):
+            audio_path = os.path.join(OUTPUTS_DIR, f"audio_{timestamp}.wav")
+            with open(audio_path, 'wb') as f:
+                f.write(base64.b64decode(data['audio']))
+            audio_url = f"/outputs/audio_{timestamp}.wav"
+        
+        # Save video
+        video_url = None
+        if data.get('video'):
+            video_dir = os.path.join(OUTPUTS_DIR, f"video_{timestamp}")
+            os.makedirs(video_dir, exist_ok=True)
+            video_filename = data.get('filename', 'result.mp4')
+            video_path = os.path.join(video_dir, video_filename)
+            with open(video_path, 'wb') as f:
+                f.write(base64.b64decode(data['video']))
+            video_url = f"/outputs/video_{timestamp}/{video_filename}"
+        
+        return audio_url, video_url, None
+        
+    except requests.exceptions.Timeout:
+        return None, None, "Colab API timeout - generation took too long"
+    except requests.exceptions.ConnectionError:
+        return None, None, "Cannot connect to Colab - make sure the notebook is running"
+    except Exception as e:
+        return None, None, str(e)
+
+
 def load_chat_history():
     """Load chat history from JSON file"""
     if os.path.exists(CHAT_HISTORY_FILE):
@@ -227,43 +289,54 @@ def chat():
         audio_url = None
         
         if generate_video:
-            # Step 2: Generate voice
-            processing_status = {"is_processing": True, "current_step": "Recreating voice...", "progress": 50}
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            audio_path = os.path.join(OUTPUTS_DIR, f"audio_{timestamp}.wav")
-            clone_voice = get_voice_module()
-            clone_voice(ai_reply, audio_path)
-            audio_url = f"/outputs/audio_{timestamp}.wav"
+            settings = load_settings()
             
-            # Step 3: Generate lip-sync video (if avatar exists)
-            if os.path.exists(AVATAR_IMAGE):
-                processing_status = {"is_processing": True, "current_step": "Bringing them back...", "progress": 80}
+            # Use Colab full pipeline if configured (handles BOTH voice cloning AND video)
+            if settings.get('use_colab') and settings.get('colab_url'):
+                processing_status = {"is_processing": True, "current_step": "Recreating voice & video via Colab...", "progress": 50}
                 
-                settings = load_settings()
+                audio_url, video_url, error = generate_full_via_colab(ai_reply)
                 
-                # Try Colab API first if configured
-                if settings.get('use_colab') and settings.get('colab_url'):
-                    processing_status["current_step"] = "Generating video via Colab..."
-                    video_url, error = generate_video_via_colab(AVATAR_IMAGE, audio_path)
-                    if error:
-                        print(f"Colab video generation failed: {error}")
-                        # Fall back to local if Colab fails
-                        video_url = None
+                if error:
+                    print(f"Colab full pipeline failed: {error}")
+                    # Fall back to local processing
+                    audio_url = None
+                    video_url = None
+            
+            # Local fallback if Colab not configured or failed
+            if not audio_url:
+                # Step 2: Generate voice locally
+                processing_status = {"is_processing": True, "current_step": "Recreating voice...", "progress": 50}
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                audio_path = os.path.join(OUTPUTS_DIR, f"audio_{timestamp}.wav")
+                clone_voice = get_voice_module()
+                clone_voice(ai_reply, audio_path)
+                audio_url = f"/outputs/audio_{timestamp}.wav"
                 
-                # Fall back to local lip-sync if Colab not used or failed
-                if not video_url:
-                    try:
-                        video_dir = os.path.join(OUTPUTS_DIR, f"video_{timestamp}")
-                        generate_lipsync_video = get_lipsync_module()
-                        result_dir = generate_lipsync_video(AVATAR_IMAGE, audio_path, video_dir)
-                        
-                        # Find the generated video file
-                        for f in os.listdir(result_dir):
-                            if f.endswith(('.mp4', '.avi', '.mov')):
-                                video_url = f"/outputs/video_{timestamp}/{f}"
-                                break
-                    except Exception as local_error:
-                        print(f"Local video generation failed: {local_error}")
+                # Step 3: Generate lip-sync video (if avatar exists)
+                if os.path.exists(AVATAR_IMAGE) and not video_url:
+                    processing_status = {"is_processing": True, "current_step": "Bringing them back...", "progress": 80}
+                    
+                    # Try Colab for video only
+                    if settings.get('use_colab') and settings.get('colab_url'):
+                        video_url, error = generate_video_via_colab(AVATAR_IMAGE, audio_path)
+                        if error:
+                            print(f"Colab video generation failed: {error}")
+                    
+                    # Fall back to local lip-sync
+                    if not video_url:
+                        try:
+                            video_dir = os.path.join(OUTPUTS_DIR, f"video_{timestamp}")
+                            generate_lipsync_video = get_lipsync_module()
+                            result_dir = generate_lipsync_video(AVATAR_IMAGE, audio_path, video_dir)
+                            
+                            # Find the generated video file
+                            for f in os.listdir(result_dir):
+                                if f.endswith(('.mp4', '.avi', '.mov')):
+                                    video_url = f"/outputs/video_{timestamp}/{f}"
+                                    break
+                        except Exception as local_error:
+                            print(f"Local video generation failed: {local_error}")
         
         # Save to history
         add_message_to_history(user_message, ai_reply, video_url, audio_url)
