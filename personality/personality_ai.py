@@ -50,6 +50,17 @@ def clean_text(t):
     t = re.sub(r"\s+", " ", t).strip()
     return t
 
+def detect_lang_type(text):
+    has_eng = bool(re.search(r'[a-zA-Z]', text))
+    has_non_eng = bool(re.search(r'[^a-zA-Z0-9.,!? ]', text))
+
+    if has_eng and has_non_eng:
+        return "mixed"
+    elif has_eng:
+        return "english"
+    else:
+        return "telugu"
+
 text_col = None
 for cand in ["text_original", "text", "message", "content"]:
     if cand in dad_df.columns:
@@ -58,6 +69,8 @@ for cand in ["text_original", "text", "message", "content"]:
 
 dad_df["clean"] = dad_df[text_col].apply(clean_text)
 dad_msgs = dad_df["clean"].tolist()
+dad_df["lang_type"] = dad_df["clean"].apply(detect_lang_type)
+LANG_DIST = dad_df["lang_type"].value_counts(normalize=True).to_dict()
 
 
 # ---------------- EMBEDDINGS + FAISS ----------------
@@ -99,15 +112,37 @@ def retrieve_hybrid(query, k_sem=6, k_lex=6):
 
     if not final_ids:
         return dad_df.sample(min(3, len(dad_df)))
-    return dad_df.iloc[final_ids].sample(min(5, len(final_ids)))
+    results = dad_df.iloc[final_ids]
+
+    # assign language type
+    results = results.copy()
+    results["lang_type"] = results["clean"].apply(detect_lang_type)
+
+    # weighted sampling based on personality
+    weighted = []
+    total_samples = 5
+
+    for lang, weight in LANG_DIST.items():
+        subset = results[results["lang_type"] == lang]
+        if not subset.empty:
+            k = max(1, int(weight * total_samples))
+            weighted.append(subset.sample(min(k, len(subset))))
+
+    if weighted:
+        results = pd.concat(weighted)
+
+    if results.empty:
+        return dad_df.sample(min(3, len(dad_df)))
+
+    return results.sample(min(5, len(results)))
 
 
 # ---------------- PROMPT ----------------
 def persona_prompt_text():
     return (
-        "You are replying AS the deceased person's voice based on the examples provided. "
-        "Match tone, length and style. "
-        "Avoid dependency phrases, medical or legal advice. "
+        "You are replying AS the deceased person's voice based on past messages. "
+        "Mimic how they usually speak, including their natural language style (English, Telugu, or mixed). "
+        "Do NOT randomly switch language. Follow their habitual way of replying. "
         "Keep replies short (1-4 lines)."
     )
 

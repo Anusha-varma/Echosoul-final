@@ -11,5 +11,7 @@ rank_bm25
 emoji
 pandas
 openai
+groq
+python-dotenv
 flask
 flask-cors

@@ -35,7 +35,7 @@ def generate_lipsync_video(image_path, audio_path, output_dir):
     checkpoint_path = None
     checkpoints_dir = os.path.join(WAV2LIP_DIR, 'checkpoints')
     if os.path.exists(checkpoints_dir):
-        for name in ['Wav2Lip.pth', 'Wav2Lip_GAN.pth', 'wav2lip.pth']:
+        for name in ['Wav2Lip_GAN.pth', 'Wav2Lip.pth', 'wav2lip.pth']:
             path = os.path.join(checkpoints_dir, name)
             if os.path.exists(path):
                 checkpoint_path = path
@@ -55,6 +55,8 @@ def generate_lipsync_video(image_path, audio_path, output_dir):
         "--checkpoint_path", checkpoint_path,
         "--face", image_path,
         "--audio", audio_path,
+        "--pads", "0", "20", "0", "0",
+        "--resize_factor", "2",
         "--outfile", output_video
     ]
 
